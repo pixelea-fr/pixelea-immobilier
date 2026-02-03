@@ -195,14 +195,46 @@ curl -X GET "https://votre-domaine.tld/wp-json/pixelea-immobilier/import/treat-o
 curl -X GET "https://votre-domaine.tld/wp-json/pixelea-immobilier/import/publish-present-in-file"
 ```
 
-## 2) REST API — Champs REST ajoutés (register_rest_field)
+## 2) REST API — Nettoyage des dossiers d'images orphelins
+
+Fichier source: `app/rest_api/cleanup.php`
+
+### 2.1 Lister les dossiers orphelins (sans supprimer)
+
+- **Route**: `/wp-json/pixelea-immobilier/cleanup/list-orphaned-folders`
+- **Méthode**: `GET`
+- **Auth**: publique
+- **Description**: Liste les dossiers dans `uploads/bien/` qui n'ont plus de bien correspondant
+- **Retour**: tableau avec les dossiers orphelins, leur taille et leur chemin
+- **Exemple**:
+
+```bash
+curl -X GET "https://votre-domaine.tld/wp-json/pixelea-immobilier/cleanup/list-orphaned-folders"
+```
+
+### 2.2 Supprimer les dossiers orphelins
+
+- **Route**: `/wp-json/pixelea-immobilier/cleanup/orphaned-image-folders`
+- **Méthode**: `GET`
+- **Auth**: publique
+- **Description**: Supprime définitivement tous les dossiers d'images orphelins
+- **Retour**: nombre de dossiers supprimés et liste des erreurs éventuelles
+- **Exemple**:
+
+```bash
+curl -X GET "https://votre-domaine.tld/wp-json/pixelea-immobilier/cleanup/orphaned-image-folders"
+```
+
+> **Note**: Ces routes sont utiles après des suppressions manuelles de biens ou pour nettoyer l'espace disque.
+
+## 3) REST API — Champs REST ajoutés (register_rest_field)
 
 Fichiers sources:
 
 - `app/rest_api/registerMeta.php`
 - `app/rest_api/meta-manager.php`
 
-### 2.1 Champ REST `011_prix` sur le CPT `bien`
+### 3.1 Champ REST `011_prix` sur le CPT `bien`
 
 - **Effet**: ajoute un champ `011_prix` dans les réponses REST des posts de type `bien`.
 - **get_callback (registerMeta.php)**: retourne `get_post_meta($object['id'], '011_prix', true)`.
@@ -215,7 +247,7 @@ Exemple (si `bien` est exposé en REST):
 curl -X GET "https://votre-domaine.tld/wp-json/wp/v2/bien/{id}"
 ```
 
-## 3) AJAX — admin-ajax.php
+## 4) AJAX — admin-ajax.php
 
 Fichiers sources:
 
@@ -223,7 +255,7 @@ Fichiers sources:
 - `app/admin/page-import/import-sequentiel.php`
 - `app/admin/page-import/_import-sequentiel.php`
 
-### Format général d’appel
+### Format général d'appel
 
 - URL: `https://votre-domaine.tld/wp-admin/admin-ajax.php`
 - Méthode: `POST`
@@ -240,7 +272,7 @@ curl -X POST "https://votre-domaine.tld/wp-admin/admin-ajax.php" \
   --data "action=ACTION_ICI&security=NONCE_ICI"
 ```
 
-### 3.1 Import biens (zip → Annonces.csv)
+### 4.1 Import biens (zip → Annonces.csv)
 
 - **action**: `ng1_import_bien_ajax`
 - **Hook**: `wp_ajax_ng1_import_bien_ajax` (utilisateur connecté)
@@ -249,26 +281,26 @@ curl -X POST "https://votre-domaine.tld/wp-admin/admin-ajax.php" \
   - `file_path` (envoyé côté JS, mais en PHP il relit surtout `get_option('ng1_immobilier_import_file_path')`)
 - **Réponse**: `wp_send_json($response)`
 
-### 3.2 Supprimer tous les biens
+### 4.2 Supprimer tous les biens
 
 - **action**: `ng1_delete_biens_ajax`
 - **Hook**: `wp_ajax_ng1_delete_biens_ajax`
 - **Nonce**: `ng1_delete_biens_ajax_nonce`
 - **Description**: supprime tous les posts de type `bien` (`wp_delete_post($id, true)`).
 
-### 3.3 Lire la progression (progress_data.json)
+### 4.3 Lire la progression (progress_data.json)
 
 - **action**: `ng1_get_progress_data_ajax`
 - **Hook**: `wp_ajax_ng1_get_progress_data_ajax`
 - **Description**: lit `WP_CONTENT_DIR . '/progress_data.json'` et renvoie `wp_send_json_success(...)`.
 
-### 3.4 Initialiser/Vider la progression
+### 4.4 Initialiser/Vider la progression
 
 - **action**: `ng1_init_progress_data_ajax`
 - **Hook**: `wp_ajax_ng1_init_progress_data_ajax`
 - **Description**: vide `WP_CONTENT_DIR . '/progress_data.json'`.
 
-### 3.5 Import séquentiel (version “ng1_import_bien_sequenciel_ajax”)
+### 4.5 Import séquentiel (version "ng1_import_bien_sequenciel_ajax")
 
 - **action**: `ng1_import_bien_sequenciel_ajax`
 - **Hooks**:
@@ -280,7 +312,7 @@ curl -X POST "https://votre-domaine.tld/wp-admin/admin-ajax.php" \
   - `first_row`
   - `last_row`
 
-### 3.6 Import séquentiel (action “import_sequencial_action”)
+### 4.6 Import séquentiel (action "import_sequencial_action")
 
 - **action**: `import_sequencial_action`
 - **Hooks**:
@@ -288,15 +320,15 @@ curl -X POST "https://votre-domaine.tld/wp-admin/admin-ajax.php" \
   - `wp_ajax_nopriv_import_sequencial_action`
 - **Nonce**: `import_sequenciel_nonce`
 - **Params**:
-  - `data` (utilisé dans l’exemple: `"Hello, world!"`)
+  - `data` (utilisé dans l'exemple: `"Hello, world!"`)
 
-## 4) URL publiques — règles de réécriture `bien/...`
+## 5) URL publiques — règles de réécriture `bien/...`
 
 Fichier source: `includes/rewrite_rules/bien.php`
 
 Le plugin ajoute des règles de réécriture pour le post type `bien` et des query vars.
 
-### 4.1 Formats d’URL acceptés
+### 5.1 Formats d’URL acceptés
 
 Ces règles permettent notamment:
 
@@ -304,13 +336,13 @@ Ces règles permettent notamment:
 - `https://votre-domaine.tld/bien/{type_de_bien}/{ville}`
 - `https://votre-domaine.tld/bien/{type_de_bien_ou_ville_ou_etat}`
 
-### 4.2 Query vars ajoutées
+### 5.2 Query vars ajoutées
 
 - `type_de_bien`
 - `ville`
 - `type_de_bien_ou_ville_ou_etat`
 
-### 4.3 Notes
+### 5.3 Notes
 
 - Le code appelle `flush_rewrite_rules()` sur `init` (et aussi `$wp_rewrite->flush_rules()`), ce qui est coûteux en prod.
 

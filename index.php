@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Ng1 Immobilier
  * Description: Plugin de gestion imobilière
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: Nicolas GEHIN
  */
 define('NG1_IMMO_PATH', plugin_dir_path(__FILE__));
@@ -87,6 +87,7 @@ include_once(NG1_IMMO_PATH . 'app/import/ImportContext.php');
 include_once(NG1_IMMO_PATH . 'app/shortcodes/bien.php');
 
 include_once(NG1_IMMO_PATH . 'app/rest_api/import-bien.php');
+include_once(NG1_IMMO_PATH . 'app/rest_api/cleanup.php');
 //exemple utilisation$importContext = new ImportContext();
 
 // / Pour un fichier CSV

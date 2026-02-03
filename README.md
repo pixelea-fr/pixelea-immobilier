@@ -102,6 +102,13 @@ Les champs commençant par `_photo_` sont automatiquement traités comme des ima
 
 ## 🐛 Changelog
 
+### 1.0.2
+- **New:** Suppression automatique du dossier `uploads/bien/{ID}/` lors de la suppression d'un bien
+- **New:** Routes REST pour nettoyer les dossiers d'images orphelins :
+  - `/wp-json/pixelea-immobilier/cleanup/list-orphaned-folders` (lister)
+  - `/wp-json/pixelea-immobilier/cleanup/orphaned-image-folders` (supprimer)
+- **Updated:** Documentation API.md et IMPORT.md avec les nouvelles routes
+
 ### 1.0.1
 - **Fix:** Correction de la copie des images vers `uploads/bien/{ID}/`
   - Conversion URL → chemin local pour compatibilité serveur
